@@ -8,8 +8,10 @@ import type {
 } from "@/shared/types/common.types";
 import type { SubjectResponse } from "@/features/subject/types/subject.types";
 import type { ContactInfo } from "@/features/user/types/user.types";
+import type { CertificateResponse } from "@/features/user/types/user.dto";
 
 type SubjectSummary = Pick<SubjectResponse, "id" | "name">;
+export const TOP_TUTOR = 4;
 
 export interface Certificate {
   name: string;
@@ -21,6 +23,15 @@ export interface ScheduleSlot {
   day: DayOfWeek;
   from: string;
   to: string;
+}
+
+/** Thông tin giảng dạy riêng của một môn. */
+export interface SubjectProfile {
+  subjectId: string;
+  subjectName: string;
+  experienceYears: number;
+  hourlyRate: number;
+  teachingMode: TeachingMode;
 }
 
 export interface TutorResponse {
@@ -42,18 +53,18 @@ export interface TutorResponse {
   /** Chỉ có sau khi kết nối thành công */
   contact?: ContactInfo;
   createdAt?: string;
-  certificates?: Certificate[];
+  certificates?: CertificateResponse[];
   educationLevels?: EducationLevel[];
-  /** BE trả danh sách môn; `subject` là môn đầu tiên */
   subjects?: SubjectSummary[];
-  /** Khu vực nhận dạy (BE: teachingAreas) */
+  /** Kinh nghiệm / giá / hình thức dạy riêng từng môn */
+  subjectProfiles?: SubjectProfile[];
   teachingAreas?: string[];
   userStatus?: UserStatus;
-  /** Lịch dạy (BE: availableSlots) */
   schedule?: ScheduleSlot[];
 }
 
 export interface TutorFilter {
+  name?: string;
   subjectName?: string;
   province?: string;
   teachingMode?: TeachingMode | "";
@@ -65,12 +76,19 @@ export interface TutorFilter {
 }
 
 export interface TutorProfilePayload {
-  subjectId: string;
-  experienceYears: number;
+  // Thông tin chung
   education: string;
-  hourlyRate: number;
   bio: string;
-  address: Address;
+  teachingAreas: string[];
+  educationLevels: EducationLevel[];
+  schedule: ScheduleSlot[];
+  // Thông tin riêng từng môn
+  subjectProfiles: SubjectProfile[];
+}
+export interface SubjectProfile {
+  subjectId: string;
+  subjectName: string;
+  experienceYears: number;
+  hourlyRate: number;
   teachingMode: TeachingMode;
-  certificates: Certificate[];
 }

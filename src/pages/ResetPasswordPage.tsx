@@ -1,14 +1,13 @@
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, KeyRound } from 'lucide-react'
-import { http } from '@/config/axiosClient'
+import { KeyRound } from 'lucide-react'
+import { useResetPassword } from '@/features/auth/hooks/useAuth'
 import { ROUTES } from '@/constants/routes'
 import { Input } from '@/shared/components/ui/Input'
 import { Button } from '@/shared/components/ui/Button'
 import { useToast } from '@/shared/hooks/useToast'
-import { getErrorMessage } from '@/shared/utils/errors'
+import { rules } from '@/features/auth/validation/auth.validation'
 
 interface ResetForm {
   password: string
@@ -21,7 +20,7 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') ?? ''
-  const [showPassword, setShowPassword] = useState(false)
+  const resetPassword = useResetPassword()
 
   const {
     register,
@@ -34,11 +33,11 @@ export default function ResetPasswordPage() {
 
   const onSubmit = async (data: ResetForm) => {
     try {
-      await http.post('/v1/auth/reset-password', { token, newPassword: data.password })
+      await resetPassword.mutateAsync({ token, newPassword: data.password })
       toast.success(t('auth.resetPassword'))
       navigate(ROUTES.LOGIN)
     } catch (err) {
-      toast.error(getErrorMessage(err))
+      toast.apiError(err)
     }
   }
 
@@ -46,7 +45,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="text-center">
-          <p className="text-red-500 mb-4">{t('error.notFound')}</p>
+          <p className="text-danger-text mb-4">{t('error.notFound')}</p>
           <Link to={ROUTES.LOGIN} className="text-primary hover:underline">
             {t('auth.login')}
           </Link>
@@ -73,32 +72,25 @@ export default function ResetPasswordPage() {
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="relative">
-              <Input
-                label={t('auth.password')}
-                type={showPassword ? 'text' : 'password'}
-                error={errors.password?.message}
-                {...register('password', {
-                  required: t('validation.required'),
-                  minLength: { value: 8, message: t('validation.minLength', { min: 8 }) },
-                })}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-8 text-text-secondary hover:text-text-secondary"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
+            <Input
+              label={t('auth.password')}
+              type="password"
+              error={errors.password?.message}
+              hint={t('validation.passwordHint')}
+              {...register('password', {
+                ...rules.password,
+                // đổi mật khẩu thì kiểm tra lại ô xác nhận
+                deps: ['confirmPassword'],
+              })}
+            />
 
             <Input
               label={t('auth.confirmPassword')}
-              type={showPassword ? 'text' : 'password'}
+              type="password"
               error={errors.confirmPassword?.message}
               {...register('confirmPassword', {
-                required: t('validation.required'),
-                validate: (v) => v === password || t('validation.passwordMismatch'),
+                required: t('validation.confirmRequired'),
+                validate: (v) => v === password || t('validation.confirmMismatch'),
               })}
             />
 

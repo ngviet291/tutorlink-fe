@@ -1,21 +1,18 @@
-import { useState, useRef, useCallback } from "react";
+import { useRef, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState, ErrorState } from "@/shared/components/ui/EmptyState";
 import { ListSkeleton } from "@/shared/components/ui/Skeleton";
-import { Select } from "@/shared/components/ui/Select";
 import { StatusBadge } from "@/shared/components/ui/StatusBadge";
-import {
-  TRANSACTION_STATUS_META,
-  TRANSACTION_TYPE_LABEL,
-} from "@/constants/enums";
+import { TRANSACTION_TYPE_LABEL } from "@/constants/enums";
 import { formatVnd } from "@/shared/utils/currency";
 import { formatDateTime } from "@/shared/utils/date";
-import type { TransactionStatus } from "@/shared/types/common.types";
 import { useTransactions } from "../hooks/useWallet";
+import type { TransactionResponse } from "../types/wallet.types";
+import { EditWithdrawalModal } from "./EditWithdrawalModal";
 
 export function TransactionTable() {
+  const [editing, setEditing] = useState<TransactionResponse | null>(null);
   const { t } = useTranslation();
-  const [status, setStatus] = useState<TransactionStatus | "">("");
   const {
     data,
     isLoading,
@@ -24,13 +21,17 @@ export function TransactionTable() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useTransactions({ transactionStatus: status || undefined });
+  } = useTransactions();
 
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loaderRef = useCallback(
     (node: HTMLDivElement | null) => {
-      if (observerRef.current) observerRef.current.disconnect();
-      if (!node) return;
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+      if (!node) {
+        return;
+      }
       observerRef.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
           void fetchNextPage();
@@ -49,58 +50,140 @@ export function TransactionTable() {
         <h2 className="text-lg font-bold text-text">
           {t("wallet.transactionHistory")}
         </h2>
-        <div className="w-44">
-          <Select
-            aria-label={t("wallet.filterByStatus")}
-            placeholder={t("wallet.allStatuses")}
-            value={status}
-            onChange={(e) =>
-              setStatus(e.target.value as TransactionStatus | "")
-            }
-            options={(
-              Object.keys(TRANSACTION_STATUS_META) as TransactionStatus[]
-            ).map((s) => ({
-              value: s,
-              label: TRANSACTION_STATUS_META[s].label,
-            }))}
-          />
-        </div>
       </div>
 
       {isLoading ? (
         <ListSkeleton rows={4} />
       ) : isError ? (
-        <ErrorState onRetry={() => void refetch()} />
+        <ErrorState
+          message={t("wallet.transactionTable.loadError")}
+          onRetry={() => void refetch()}
+        />
       ) : !items.length ? (
         <EmptyState title={t("wallet.noTransactions")} />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-left text-sm">
+          {/* Mobile: mỗi giao dịch là một thẻ, không cần cuộn ngang */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {items.map((tx) => (
+              <li
+                key={tx.id}
+                className="rounded-xl border border-border bg-surface-secondary p-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-text">
+                      {TRANSACTION_TYPE_LABEL[tx.transactionType]}
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      {formatDateTime(tx.createdAt)}
+                    </p>
+                  </div>
+                  <p
+                    className={`shrink-0 font-bold ${
+                      tx.transactionType === "TOP_UP"
+                        ? "text-success-text"
+                        : tx.transactionType === "WITHDRAW"
+                          ? "text-danger-text"
+                          : "text-text"
+                    }`}
+                  >
+                    {tx.transactionType === "TOP_UP" ? "+" : "−"}
+                    {formatVnd(tx.amount)}
+                  </p>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <StatusBadge
+                    kind="transaction"
+                    status={tx.transactionStatus}
+                  />
+                </div>
+                {tx.transactionType === "WITHDRAW" && (
+                  <div className="mt-2 border-t border-border pt-2 text-sm">
+                    <p className="text-xs text-text-secondary">
+                      {t("wallet.transactionTable.payoutInfo")}
+                    </p>
+                    <p className="break-words font-medium text-text">
+                      {tx.accountHolderName}
+                    </p>
+                    <p className="break-words text-text-secondary">
+                      {tx.bankAccountNumber} · {tx.bankName}
+                    </p>
+                    {tx.transactionStatus === "PENDING" && (
+                      <button
+                        type="button"
+                        className="mt-1 min-h-11 font-medium text-primary hover:underline"
+                        onClick={() => setEditing(tx)}
+                      >
+                        {t("wallet.transactionTable.editInfo")}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full table-fixed text-left text-sm">
               <thead className="text-xs uppercase text-text-secondary">
                 <tr>
-                  <th className="py-2 pr-3">{t("wallet.time")}</th>
-                  <th className="pr-3">{t("wallet.type")}</th>
-                  <th className="pr-3 text-right">{t("wallet.amount")}</th>
-                  <th>{t("common.status")}</th>
+                  <th className="w-[19%] py-3 pr-4">{t("wallet.time")}</th>
+                  <th className="w-[22%] py-3 pr-4">{t("wallet.type")}</th>
+                  <th className="w-[16%] py-3 pr-5 text-right">
+                    {t("wallet.amount")}
+                  </th>
+                  <th className="w-[28%] py-3 px-4 text-center">
+                    {t("wallet.transactionTable.payoutInfo")}
+                  </th>
+                  <th className="w-[15%] py-3 pl-4 text-center">
+                    {t("common.status")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {items.map((tx) => (
-                  <tr key={tx.id}>
-                    <td className="py-2.5 pr-3 text-text-secondary">
+                  <tr key={tx.id} className="align-middle">
+                    <td className="py-3 pr-4 text-text-secondary">
                       {formatDateTime(tx.createdAt)}
                     </td>
-                    <td className="pr-3 font-medium text-text">
+                    <td className="py-3 pr-4 font-medium text-text">
                       {TRANSACTION_TYPE_LABEL[tx.transactionType]}
                     </td>
                     <td
-                      className={`pr-3 text-right font-semibold ${tx.transactionType === "TOP_UP" ? "text-success" : "text-text"}`}
+                      className={`py-3 pr-5 text-right font-semibold ${
+                        tx.transactionType === "TOP_UP"
+                          ? "text-success-text"
+                          : tx.transactionType === "WITHDRAW"
+                            ? "text-danger-text"
+                            : "text-text"
+                      }`}
                     >
                       {tx.transactionType === "TOP_UP" ? "+" : "−"}
                       {formatVnd(tx.amount)}
                     </td>
-                    <td>
+                    <td className="px-4 py-3 text-text">
+                      {tx.transactionType === "WITHDRAW" && (
+                        <div className="flex flex-col items-center gap-1 text-center">
+                          <span className="font-medium break-words">
+                            {tx.accountHolderName}
+                          </span>
+                          <span className="break-words text-text-secondary">
+                            {tx.bankAccountNumber} · {tx.bankName}
+                          </span>
+                          {tx.transactionStatus === "PENDING" && (
+                            <button
+                              type="button"
+                              className="mt-1 w-fit font-medium text-primary hover:underline"
+                              onClick={() => setEditing(tx)}
+                            >
+                              {t("wallet.transactionTable.editInfo")}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3 pl-4 text-center">
                       <StatusBadge
                         kind="transaction"
                         status={tx.transactionStatus}
@@ -111,6 +194,12 @@ export function TransactionTable() {
               </tbody>
             </table>
           </div>
+          {editing && (
+            <EditWithdrawalModal
+              transaction={editing}
+              onClose={() => setEditing(null)}
+            />
+          )}
           {hasNextPage && (
             <div ref={loaderRef} className="mt-4 flex justify-center py-2">
               {isFetchingNextPage && <ListSkeleton rows={1} />}

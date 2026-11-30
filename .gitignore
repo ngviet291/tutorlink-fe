@@ -31,4 +31,6 @@ dist-ssr/
 *.sw?
 
 # Local files
-*.local
+#*.local
+
+AGENTS.md

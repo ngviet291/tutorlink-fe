@@ -17,12 +17,12 @@ export function FormField({ label, htmlFor, error, hint, required, className, ch
       {label && (
         <label htmlFor={htmlFor} className="text-sm font-medium text-text">
           {label}
-          {required && <span className="ml-0.5 text-danger">*</span>}
+          {required && <span className="ml-0.5 text-danger-text">*</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p id={htmlFor ? `${htmlFor}-error` : undefined} role="alert" className="text-xs text-danger-text">
           {error}
         </p>
       ) : (
@@ -33,5 +33,5 @@ export function FormField({ label, htmlFor, error, hint, required, className, ch
 }
 
 export const fieldBase =
-  'w-full rounded-lg border bg-surface px-3 text-sm text-text placeholder:text-text-secondary/60 transition-colors ' +
+   'w-full rounded-lg border bg-surface px-3 text-base text-text placeholder:text-text-secondary/60 transition-colors sm:text-sm ' +
   'focus:border-primary focus:outline-2 focus:outline-primary/30 disabled:cursor-not-allowed disabled:opacity-60'

@@ -6,7 +6,6 @@ import type { TransactionResponse } from "@/features/wallet/types/wallet.types";
 import type { SubjectResponse } from "@/features/subject/types/subject.types";
 import type { NotificationResponse } from "@/features/notification/types/notification.types";
 import type { ReviewResponse } from "@/features/review/types/review.types";
-import type { ChatMessage } from "@/features/chat/types/chat.types";
 import type {
   ContactInfo,
   StudentSummary,
@@ -705,7 +704,7 @@ function app(
     applicationStatus: status,
     message,
     appliedAt: ago(createdAgo),
-    paid: status === "PAID",
+    paid: status === "CONFIRMED" || status === "FINISHED",
   };
 }
 
@@ -766,8 +765,8 @@ export const applications: ApplicationResponse[] = [
     "Mình chuyên giao tiếp, học online linh hoạt.",
   ),
   app("ap-8", "p-3", "t-3", "s-3", "PENDING", 1.5 * DAY),
-  app("ap-9", "p-5", "t-5", "s-2", "PAID", 25 * DAY),
-  app("ap-10", "p-10", "t-1", "s-3", "PAID", 15 * DAY),
+  app("ap-9", "p-5", "t-5", "s-2", "CONFIRMED", 25 * DAY),
+  app("ap-10", "p-10", "t-1", "s-3", "FINISHED", 15 * DAY),
   app("ap-11", "p-11", "t-1", "s-2", "ACCEPTED", 2 * HOUR),
 ];
 
@@ -775,30 +774,6 @@ export const applications: ApplicationResponse[] = [
 export const contacts: Record<string, ContactInfo> = Object.fromEntries(
   users.map((u) => [u.id, { phone: u.phone, email: u.email }]),
 );
-
-export const chatMessages: ChatMessage[] = [
-  {
-    id: "m-1",
-    applicationId: "ap-10",
-    senderId: "t-1",
-    content: "Chào em, cô là gia sư Vật lý. Em muốn bắt đầu học vào ngày nào?",
-    createdAt: ago(14 * DAY),
-  },
-  {
-    id: "m-2",
-    applicationId: "ap-10",
-    senderId: "s-3",
-    content: "Dạ em chào cô, em rảnh tối thứ 3 và thứ 5 ạ.",
-    createdAt: ago(14 * DAY - 20 * 60_000),
-  },
-  {
-    id: "m-3",
-    applicationId: "ap-9",
-    senderId: "s-2",
-    content: "Chào cô, mình thống nhất học online qua Google Meet nhé.",
-    createdAt: ago(24 * DAY),
-  },
-];
 
 /** userId → danh sách tutorId yêu thích */
 export const favorites: Record<string, string[]> = { "s-1": ["t-1", "t-3"] };
@@ -932,7 +907,7 @@ export const notifications: Record<string, NotificationResponse[]> = {
       title: "Có 6 lượt ứng tuyển mới",
       content:
         'Bài "Cần gia sư Toán 9 ôn thi vào lớp 10" đã có 6 gia sư đăng ký.',
-      isRead: false,
+      read: false,
       createdAt: ago(1 * HOUR),
     },
     {
@@ -940,7 +915,7 @@ export const notifications: Record<string, NotificationResponse[]> = {
       notificationType: "SYSTEM",
       title: "Bài đăng đã được đăng công khai",
       content: "Bài viết của bạn đang hiển thị với mọi người.",
-      isRead: true,
+      read: true,
       createdAt: ago(5 * DAY),
     },
   ],
@@ -951,7 +926,7 @@ export const notifications: Record<string, NotificationResponse[]> = {
       title: "Bạn được chọn nhận lớp!",
       content:
         'Trần Hoàng Nam đã chọn bạn cho bài "Gia sư Toán lớp 7 tại Quận 3".',
-      isRead: false,
+      read: false,
       createdAt: ago(2 * HOUR),
     },
     {
@@ -959,15 +934,15 @@ export const notifications: Record<string, NotificationResponse[]> = {
       notificationType: "SYSTEM",
       title: "Hồ sơ gia sư đã được duyệt",
       content: "Bạn có thể đăng ký nhận lớp ngay bây giờ.",
-      isRead: true,
+      read: true,
       createdAt: ago(88 * DAY),
     },
     {
       id: "n-5",
-      notificationType: "PAYMENT",
+      notificationType: "TRANSACTION",
       title: "Thanh toán phí nhận lớp thành công",
       content: "Thông tin liên hệ và kênh chat đã được mở.",
-      isRead: true,
+      read: true,
       createdAt: ago(15 * DAY),
     },
   ],
@@ -977,7 +952,7 @@ export const notifications: Record<string, NotificationResponse[]> = {
       notificationType: "SYSTEM",
       title: "Hồ sơ gia sư mới chờ duyệt",
       content: "Hoàng Gia Linh vừa gửi hồ sơ giảng dạy.",
-      isRead: false,
+      read: false,
       createdAt: ago(2 * DAY),
     },
   ],
@@ -987,6 +962,7 @@ export const feeRates: FeeRateConfig[] = [
   {
     id: "fr-1",
     rate: 0.15,
+    fixedFee: 0,
     effectiveFrom: "2025-01-01",
     createdBy: "Quản trị viên",
     active: false,
@@ -994,6 +970,7 @@ export const feeRates: FeeRateConfig[] = [
   {
     id: "fr-2",
     rate: 0.2,
+    fixedFee: 0,
     effectiveFrom: "2025-06-01",
     createdBy: "Quản trị viên",
     active: true,

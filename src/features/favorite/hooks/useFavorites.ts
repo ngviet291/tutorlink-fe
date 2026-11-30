@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { track } from "@/features/tracking/tracker";
-import { favoriteService } from "../service/favorite.service";
+import { favoriteService } from "@/config/di/container";
 
 export function useFavorites(enabled = true) {
   return useQuery({
@@ -11,7 +11,6 @@ export function useFavorites(enabled = true) {
   });
 }
 
-/** Chỉ danh sách id — dùng cho nút trái tim, không cần tải cả hồ sơ. */
 export function useFavoriteIds(enabled = true) {
   return useQuery({
     queryKey: queryKeys.favorites.ids,
@@ -23,10 +22,13 @@ export function useFavoriteIds(enabled = true) {
 export function useToggleFavorite(source: string = "unknown") {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (tutorId: string) => favoriteService.toggleFavorite(tutorId),
+    mutationFn: (tutorId: string) =>
+      favoriteService.toggleFavorite(
+        tutorId,
+        qc.getQueryData<string[]>(queryKeys.favorites.ids)?.includes(tutorId),
+      ),
     onSuccess: (result, tutorId) => {
       qc.invalidateQueries({ queryKey: queryKeys.favorites.all });
-      // Track event khi user favorite gia sư
       if (result.favorited) {
         track("tutor_favorited", { tutorId, source });
       }

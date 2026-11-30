@@ -20,8 +20,19 @@ export interface ApplicationResponse {
   message?: string;
   proposedFee?: number;
   appliedAt: string;
+  /** Thoi diem duoc chon (ACCEPTED). */
+  selectedAt?: string;
+  /** Thoi diem thanh toan thanh cong. */
+  paidAt?: string;
+  /** Thời điểm một bên bấm "Hoàn thành"; null nếu chưa có yêu cầu. */
+  finishRequestedAt?: string;
+  /** Id người bấm "Hoàn thành" (bên kia là người phải xác nhận). */
+  finishRequestedBy?: string;
+  /** Hạn cuối bước đang chờ do BE tính (W1 chờ thanh toán / W2 chờ applicant confirm). */
+  expiresAt?: string;
   processedByAdminId?: string;
   transactionId?: string;
+  transactionStatus?: string;
   paid?: boolean;
   awaitingPayment?: boolean;
   aiRank?: number;
@@ -49,12 +60,14 @@ export type AiRankedApplication = ApplicationResponse & {
 export interface AiSuggestionResponse {
   items: AiRankedApplication[];
   source?: "AI" | "RULE_BASED";
+  /** BE chỉ chấm điểm khi > 5 ứng viên. Mock không có field này. */
+  ranked?: boolean;
 }
 
 export interface ApplyPayload {
   postId: string;
   message?: string;
-  proposedFee: number;
+  proposedFee?: number;
 }
 
 /** Minimal user được lấy từ public-profile để ghép Application DTO. */

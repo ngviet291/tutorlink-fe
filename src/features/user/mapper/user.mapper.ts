@@ -1,9 +1,12 @@
 import { toAuthUser } from "@/features/auth/mappers/auth.mapper";
+import type { DayOfWeek } from "@/shared/types/common.types";
 import type {
+  ScheduleSlot,
   TutorProfilePayload,
   TutorResponse,
 } from "@/features/tutor/types/tutor.types";
 import type {
+  AvailableSlotRequest,
   TutorResponse as TutorResponseDto,
   UpdateTutorProfileRequest,
 } from "../types/user.dto";
@@ -32,6 +35,7 @@ function toHourMinute(iso: string): string {
  * - `teachingLevels` (BE) → `educationLevels` (FE)
  * - `contact` KHÔNG map: FE chỉ cho phép hiện sau khi kết nối/thanh toán phí.
  * - `certificates`: BE không trả trong TutorResponse → để trống.
+ * - `subjectProfiles[]` (BE) → kinh nghiệm / giá / hình thức dạy riêng từng môn.
  */
 export function toTutor(dto: TutorResponseDto): TutorResponse {
   return {
@@ -63,27 +67,75 @@ export function toTutor(dto: TutorResponseDto): TutorResponse {
       from: toHourMinute(s.startTime),
       to: toHourMinute(s.endTime),
     })),
+    subjectProfiles: (dto.subjectProfiles ?? []).map((p) => ({
+      subjectId: p.subject.id,
+      subjectName: p.subject.name,
+      experienceYears: p.experienceYears ?? 0,
+      hourlyRate: p.hourlyRate ?? 0,
+      teachingMode: p.teachingMode ?? dto.teachingMode ?? "BOTH",
+    })),
+    certificates: dto.certificates ?? []
   };
+}
+
+// BE chỉ dùng độ dài khoảng giờ (AvailabilityChecker) nên giờ được gắn vào một tuần mẫu bắt đầu từ thứ Hai này,
+// khớp với cách InitData của BE tạo dữ liệu. Giờ nhập theo giờ Việt Nam (UTC+7).
+const SLOT_REFERENCE_MONDAY_UTC = Date.UTC(2026, 0, 5);
+const VIETNAM_UTC_OFFSET = "+07:00";
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const DAY_INDEX: Record<DayOfWeek, number> = {
+  MONDAY: 0,
+  TUESDAY: 1,
+  WEDNESDAY: 2,
+  THURSDAY: 3,
+  FRIDAY: 4,
+  SATURDAY: 5,
+  SUNDAY: 6,
+};
+
+/** ("TUESDAY", "08:30") → Instant ISO (UTC) */
+function toSlotInstant(day: DayOfWeek, hourMinute: string): string {
+  const date = new Date(SLOT_REFERENCE_MONDAY_UTC + DAY_INDEX[day] * MS_PER_DAY)
+    .toISOString()
+    .slice(0, 10);
+  return new Date(
+    `${date}T${hourMinute}:00${VIETNAM_UTC_OFFSET}`,
+  ).toISOString();
+}
+
+/** Bỏ ô lịch chưa nhập đủ hoặc giờ kết thúc không sau giờ bắt đầu. */
+function toAvailableSlots(schedule: ScheduleSlot[]): AvailableSlotRequest[] {
+  return schedule
+    .filter((slot) => slot.from && slot.to && slot.from < slot.to)
+    .map((slot) => ({
+      dayOfWeek: slot.day,
+      startTime: toSlotInstant(slot.day, slot.from),
+      endTime: toSlotInstant(slot.day, slot.to),
+    }));
 }
 
 /**
  * Form hồ sơ gia sư (FE) → body `PUT /v1/users/me/tutor-profile` (BE).
- * - `subjectId` → `subjectIds: [subjectId]`
- * - `address.province` → `teachingAreas: [province]` (BE không có address trong hồ sơ gia sư;
- *   địa chỉ cá nhân đổi qua `PUT /v1/users/me`). Chỉ gửi khi có chọn tỉnh.
- * - `certificates` bị bỏ: BE chưa có endpoint cập nhật chứng chỉ ở đây.
+ * - Thông tin chung: `educationLevels` → `teachingLevels`, `schedule` → `availableSlots`,
+ *   `teachingAreas` gửi nguyên (danh sách rỗng vẫn được gửi để gia sư có thể xóa hết).
+ * - `subjectProfiles`: danh sách đầy đủ các môn, mỗi môn có kinh nghiệm / giá / hình thức dạy riêng.
+ *   BE tự tổng hợp `experienceYears`, `hourlyRate`, `teachingMode` chung nên FE không gửi.
+ * - `address` không gửi: hồ sơ gia sư của BE không có địa chỉ (đổi qua `PUT /v1/users/me`).
  */
 export function toUpdateTutorProfileRequest(
   p: TutorProfilePayload,
 ): UpdateTutorProfileRequest {
-  const province = p.address?.province?.trim();
   return {
     bio: p.bio,
-    experienceYears: p.experienceYears,
     education: p.education,
-    hourlyRate: p.hourlyRate,
-    teachingMode: p.teachingMode,
-    subjectIds: p.subjectId ? [p.subjectId] : undefined,
-    teachingAreas: province ? [province] : undefined,
+    teachingLevels: p.educationLevels,
+    teachingAreas: p.teachingAreas,
+    availableSlots: toAvailableSlots(p.schedule),
+    subjectProfiles: p.subjectProfiles.map((s) => ({
+      subjectId: s.subjectId,
+      experienceYears: s.experienceYears,
+      hourlyRate: s.hourlyRate,
+      teachingMode: s.teachingMode,
+    })),
   };
 }

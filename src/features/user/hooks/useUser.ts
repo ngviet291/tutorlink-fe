@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { userService } from "../service/user.service";
+import { userService, authService } from "@/config/di/container";
 import { clearUser, updateUser } from "@/features/auth/store/authSlice";
-import { authService } from "@/config/di/container";
 import { useAppDispatch } from "@/shared/hooks/useAppStore";
 import type {
   ChangePasswordPayload,
@@ -22,6 +21,15 @@ export function useUpdateProfile() {
       ),
   });
 }
+
+export function useUploadAvatar() {
+  const dispatch = useAppDispatch();
+  return useMutation({
+    mutationFn: (file: File) => userService.uploadAvatar(file),
+    onSuccess: (user) => dispatch(updateUser({ avatarUrl: user.avatarUrl })),
+  });
+}
+
 export function useChangePassword() {
   const dispatch = useAppDispatch();
   const qc = useQueryClient();

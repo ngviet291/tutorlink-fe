@@ -8,6 +8,12 @@ export interface WalletResponse {
   balance: number;
 }
 
+export interface WithdrawalBankDetails {
+  bankAccountNumber: string;
+  bankName: string;
+  accountHolderName: string;
+}
+
 export interface TransactionResponse {
   id: string;
   transactionType: TransactionType;
@@ -20,8 +26,12 @@ export interface TransactionResponse {
   deeplink?: string;
   applicationId?: string;
   tutorId?: string;
+  tutorName?: string;
   paymentMethod?: PaymentMethod;
   createdAt: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  accountHolderName?: string;
 }
 
 export interface EnrollmentFeeQuote {
@@ -39,23 +49,20 @@ export interface TransactionFilter {
 
 export interface AdminTransactionFilter {
   status?: TransactionStatus | "";
-  tutorId?: string;
-  page?: number;
-  pageSize?: number;
+  type?: TransactionType | "";
+  cursor?: string;
+  limit?: number;
 }
 
 export interface TopUpPayload {
   amount: number;
-  paymentMethod?: PaymentMethod;
+  /** BE bắt buộc: VIETQR. */
+  paymentMethod: Extract<PaymentMethod, "VIETQR">;
 }
 
 export interface TopUpResponse {
   transaction: TransactionResponse;
-  transferCode: string;
-  bankName: string;
-  accountNumber: string;
-  accountName: string;
-  /** Cổng MoMo/ZaloPay trả về để chuyển hướng người dùng đi thanh toán */
+  /** VietQR: paymentLink là ảnh QR, qrCodeUrl là nội dung QR để tự vẽ. */
   paymentLink?: string;
   qrCodeUrl?: string;
   deeplink?: string;

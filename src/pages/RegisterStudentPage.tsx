@@ -1,13 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { ROUTES } from "@/constants/routes";
 import { Button } from "@/shared/components/ui/Button";
 import { Input } from "@/shared/components/ui/Input";
 import { Select } from "@/shared/components/ui/Select";
-import { getErrorMessage } from "@/shared/utils/errors";
 import { useRegister } from "@/features/auth/hooks/useAuth";
+import { useServerFormErrors } from "@/shared/hooks/useServerFormErrors";
 import {
   COMMON_DEFAULTS,
+  COMMON_REGISTER_FIELDS,
+  REGISTER_ERROR_ALIASES,
   CommonRegisterFields,
   buildBasePayload,
   type CommonRegisterValues,
@@ -19,22 +22,40 @@ interface StudentFormValues extends CommonRegisterValues {
   learningGoal: string;
 }
 
-const GRADES = Array.from({ length: 12 }, (_, i) => ({
-  value: String(i + 1),
-  label: `Lớp ${i + 1}`,
-}));
+const KNOWN = [...COMMON_REGISTER_FIELDS, "grade", "learningGoal"] as const;
 
 export default function RegisterStudentPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const registerMutation = useRegister("STUDENT");
+
   const methods = useForm<StudentFormValues>({
-    defaultValues: { ...COMMON_DEFAULTS, grade: "12", learningGoal: "" },
+    defaultValues: {
+      ...COMMON_DEFAULTS,
+      grade: "12",
+      learningGoal: "",
+    },
   });
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = methods;
+
+  const applyServer = useServerFormErrors(
+    methods,
+    KNOWN,
+    REGISTER_ERROR_ALIASES,
+  );
+  const gradeOptions = [
+    ...Array.from({ length: 12 }, (_, i) => ({
+      value: String(i + 1),
+      label: t("registerStudent.grade", { n: i + 1 }),
+    })),
+    { value: "UNIVERSITY", label: t("registerStudent.university") },
+    { value: "OTHER", label: t("registerStudent.other") },
+  ];
 
   const onSubmit = handleSubmit((v) => {
     registerMutation.mutate(
@@ -43,7 +64,10 @@ export default function RegisterStudentPage() {
         grade: v.grade,
         learningGoal: v.learningGoal,
       },
-      { onSuccess: () => navigate(ROUTES.DASHBOARD, { replace: true }) },
+      {
+        onSuccess: () => navigate(ROUTES.HOME, { replace: true }),
+        onError: applyServer,
+      },
     );
   });
 
@@ -53,39 +77,48 @@ export default function RegisterStudentPage() {
         <form
           onSubmit={(e) => void onSubmit(e)}
           className="flex flex-col gap-4"
-          noValidate>
+          noValidate
+        >
           <CommonRegisterFields />
 
           <Select
-            label="Lớp"
+            label={t("registerStudent.gradeLabel")}
             required
-            options={GRADES}
+            options={gradeOptions}
             error={errors.grade?.message}
-            {...register("grade", { required: "Chọn lớp" })}
-          />
-          <Input
-            label="Mục tiêu học tập"
-            required
-            placeholder="VD: Cải thiện kỹ năng lập trình"
-            error={errors.learningGoal?.message}
-            {...register("learningGoal", {
-              required: "Nhập mục tiêu học tập",
+            {...register("grade", {
+              required: t("validation.gradeRequired"),
             })}
           />
 
-          {registerMutation.isError && (
+          <Input
+            label={t("registerStudent.learningGoalLabel")}
+            required
+            placeholder={t("registerStudent.learningGoalPlaceholder")}
+            error={errors.learningGoal?.message}
+            {...register("learningGoal", {
+              required: t("validation.goalRequired"),
+              validate: (v) =>
+                v.trim().length > 0 || t("validation.goalRequired"),
+            })}
+          />
+
+          {errors.root?.server && (
             <p
               role="alert"
-              className="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-700 dark:bg-red-500/20 dark:text-red-300">
-              {getErrorMessage(registerMutation.error)}
+              className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger-text"
+            >
+              {errors.root.server.message}
             </p>
           )}
+
           <Button
             type="submit"
             size="lg"
             fullWidth
-            loading={registerMutation.isPending}>
-            Đăng ký học viên
+            loading={registerMutation.isPending}
+          >
+            {t("registerStudent.submit")}
           </Button>
         </form>
       </FormProvider>

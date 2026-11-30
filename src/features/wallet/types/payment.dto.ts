@@ -1,4 +1,4 @@
-// AUTO-GENERATED từ DTO của BE (src/main/java/.../dto). Tên class + tên field giữ nguyên như BE.
+// Kiểu dữ liệu tương ứng DTO của backend; giữ nguyên tên trường theo hợp đồng API.
 // Quy ước: Instant/LocalDate/UUID → string, BigDecimal/Integer/long/double → number, `?` = BE có thể không trả / request không bắt buộc.
 
 import type {
@@ -17,7 +17,7 @@ export interface CreateFeeConfigRequest {
 /** BE: payment/dto/request/TopUpRequest.java */
 export interface TopUpRequest {
   amount: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: "VIETQR";
 }
 
 /** BE: payment/dto/response/FeeConfigResponse.java */
@@ -28,6 +28,7 @@ export interface FeeConfigResponse {
   effectiveFrom: string;
   effectiveTo?: string;
   createdByAdminId?: string;
+  createdByAdminName?: string;
   createdAt: string;
 }
 
@@ -54,12 +55,16 @@ export interface TransactionResponse {
   paymentMethod?: PaymentMethod;
   transactionDate: string;
   tutorId?: string;
+  tutorName?: string;
   applicationId?: string;
   providerOrderId?: string;
   providerTransId?: string;
   paymentLink?: string;
   qrCodeUrl?: string;
   deeplink?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  accountHolderName?: string;
 }
 
 /** BE: payment/dto/response/WalletBalanceResponse.java */

@@ -1,6 +1,3 @@
-// AUTO-GENERATED từ DTO của BE (src/main/java/.../dto). Tên class + tên field giữ nguyên như BE.
-// Quy ước: Instant/LocalDate/UUID → string, BigDecimal/Integer/long/double → number, `?` = BE có thể không trả / request không bắt buộc.
-
 import type {
   DayOfWeek,
   EducationLevel,
@@ -66,6 +63,9 @@ export interface BaseUserResponse {
   address?: AddressResponse;
   userStatus: UserStatus;
   role: string;
+  // Thông tin thêm từ UserSummary (cho Tutor)
+  averageRating?: number;
+  totalReviews?: number;
 }
 
 /** BE: user/dto/response/StudentResponse.java */
@@ -80,11 +80,28 @@ export interface SubjectResponse {
   name: string;
 }
 
+/** BE: user/dto/response/SubjectProfileResponse.java */
+export interface SubjectProfileResponse {
+  subject: SubjectResponse;
+  experienceYears?: number;
+  hourlyRate?: number;
+  teachingMode?: TeachingMode;
+}
+
+/** BE: user/dto/request/SubjectProfileRequest.java */
+export interface SubjectProfileRequest {
+  subjectId: string;
+  experienceYears: number;
+  hourlyRate: number;
+  teachingMode: TeachingMode;
+}
+
 /** BE: user/dto/response/TutorResponse.java */
 export interface TutorResponse extends BaseUserResponse {
   experienceYears?: number;
   education?: string;
   subjects: SubjectResponse[];
+  subjectProfiles?: SubjectProfileResponse[];
   averageRating?: number;
   verificationStatus: VerificationStatus;
   verificationNote?: string;
@@ -94,16 +111,44 @@ export interface TutorResponse extends BaseUserResponse {
   teachingMode?: TeachingMode;
   teachingAreas?: string[];
   availableSlots?: AvailableSlotResponse[];
+  certificates?: CertificateResponse[];
 }
 
 export interface UpdateTutorProfileRequest {
   bio?: string;
-  experienceYears?: number; 
+  experienceYears?: number;
   education?: string;
-  hourlyRate?: number; 
+  hourlyRate?: number;
   teachingLevels?: EducationLevel[];
   teachingMode?: TeachingMode;
   teachingAreas?: string[];
   availableSlots?: AvailableSlotRequest[];
   subjectIds?: string[];
+  subjectProfiles?: SubjectProfileRequest[];
+}
+export interface CertificateResponse {
+  id: string;
+  name?: string;
+  issuedBy?: string;
+  issuedDate?: string;
+  expiryDate?: string;
+  fileUrl: string;
+  verified: boolean;
+  /** AI không tự duyệt được, đang chờ admin duyệt tay */
+  pendingAdminReview?: boolean;
+  reviewNote?: string;
+  subjectId?: string;
+  subjectName?: string;
+}
+export interface SubjectProfileResponse {
+  subject: SubjectResponse;
+  experienceYears?: number;
+  hourlyRate?: number;
+  teachingMode?: TeachingMode;
+}
+export interface SubjectProfileRequest {
+  subjectId: string;
+  experienceYears: number;
+  hourlyRate: number;
+  teachingMode: TeachingMode;
 }

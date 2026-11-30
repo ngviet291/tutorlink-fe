@@ -52,6 +52,38 @@ export const router = createBrowserRouter([
         path: ROUTES.STUDENT_CORNER,
         element: page(() => import("@/pages/StudentCornerPage")),
       },
+      {
+        path: ROUTES.GUIDE,
+        element: page(() =>
+          import("@/pages/LegalPage").then((m) => ({
+            default: m.GuidePage,
+          })),
+        ),
+      },
+      {
+        path: ROUTES.FEE_POLICY,
+        element: page(() =>
+          import("@/pages/LegalPage").then((m) => ({
+            default: m.FeePolicyPage,
+          })),
+        ),
+      },
+      {
+        path: ROUTES.PRIVACY,
+        element: page(() =>
+          import("@/pages/LegalPage").then((m) => ({
+            default: m.PrivacyPage,
+          })),
+        ),
+      },
+      {
+        path: ROUTES.TERMS,
+        element: page(() =>
+          import("@/pages/LegalPage").then((m) => ({
+            default: m.TermsPage,
+          })),
+        ),
+      },
     ],
   },
   {
@@ -103,8 +135,16 @@ export const router = createBrowserRouter([
             element: page(() => import("@/pages/MyPostsPage")),
           },
           {
+            path: ROUTES.MY_APPLICATIONS,
+            element: page(() => import("@/pages/MyApplicationsPage")),
+          },
+          {
             path: ROUTES.CHAT_INBOX,
             element: page(() => import("@/pages/ChatInboxPage")),
+          },
+          {
+            path: ROUTES.CHAT_WITH(),
+            element: page(() => import("@/pages/ChatWithPartnerPage")),
           },
           {
             path: ROUTES.CHAT(),
@@ -117,6 +157,10 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.PROFILE,
             element: page(() => import("@/pages/ProfilePage")),
+          },
+          {
+            path: ROUTES.PROFILE_SECURITY,
+            element: page(() => import("@/pages/SecurityPage")),
           },
           {
             element: <RoleGuard allow={["STUDENT"]} />,
@@ -135,8 +179,8 @@ export const router = createBrowserRouter([
                 element: page(() => import("@/pages/TutorProfilePage")),
               },
               {
-                path: ROUTES.MY_APPLICATIONS,
-                element: page(() => import("@/pages/MyApplicationsPage")),
+                path: "/wallet/top-up/result",
+                element: <Navigate to={ROUTES.WALLET} replace />,
               },
               {
                 path: ROUTES.WALLET,
@@ -181,6 +225,12 @@ export const router = createBrowserRouter([
                     ),
                   },
                   {
+                    path: "withdrawals",
+                    element: page(
+                      () => import("@/pages/admin/AdminWithdrawalRequestsPage"),
+                    ),
+                  },
+                  {
                     path: "fee-rate",
                     element: page(() => import("@/pages/admin/AdminFeePage")),
                   },
@@ -191,6 +241,10 @@ export const router = createBrowserRouter([
                     ),
                   },
                 ],
+              },
+              {
+                path: ROUTES.ADMIN_MENU,
+                element: page(() => import("@/pages/admin/AdminMenuPage")),
               },
             ],
           },

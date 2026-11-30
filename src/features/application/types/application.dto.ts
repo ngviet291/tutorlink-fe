@@ -18,23 +18,45 @@ export interface ReviewCountRow {
 export interface CreateApplicationRequest {
   postId: string;
   message?: string;
-  proposedFee: number;
+  /** Chỉ tutor ứng tuyển mới đề xuất phí; student để trống. */
+  proposedFee?: number;
 }
 
 /** BE: application/dto/response/ApplicationResponse.java */
+export interface UserSummary {
+  id: string;
+  fullName: string;
+  avatarUrl?: string | null;
+  // Thông tin thêm cho Tutor (null nếu là Student)
+  experienceYears?: number | null;
+  averageRating?: number | null;
+  totalReviews?: number | null;
+}
+
 export interface ApplicationResponse {
   id: string;
   postId: string;
-  studentId: string;
-  tutorId: string;
+  student: UserSummary;
+  tutor: UserSummary;
   applicationStatus: string;
   proposedFee?: number;
   message?: string;
   appliedAt: string;
+  /** Thời điểm chủ bài chọn đơn (ACCEPTED); null nếu chưa select/đã revert. */
+  selectedAt?: string;
+  paidAt?: string;
+  /** Hạn cuối bước đang chờ (W1 thanh toán / W2 confirm); null nếu không ở bước chờ. */
+  expiresAt?: string;
   processedByAdminId?: string;
   transactionId?: string;
+  transactionStatus?: string;
+  /** true nếu transaction.status == SUCCESS */
+  paid?: boolean;
+  /** Thời điểm một bên bấm "Hoàn thành"; null nếu chưa có yêu cầu. */
+  finishRequestedAt?: string;
+  /** Id người bấm "Hoàn thành" (bên kia là người phải xác nhận). */
+  finishRequestedBy?: string;
 }
-
 /** BE: application/dto/response/MatchBreakdown.java */
 export interface MatchBreakdown {
   /** 0..1 */
@@ -61,6 +83,6 @@ export interface RankedApplicationsResponse {
 export interface ScoredApplicationResponse {
   application?: ApplicationResponse;
   score?: number;
-  breakdown?: MatchBreakdown;
+  breakdown?: Record<string, number>;
   warnings?: MatchWarning[];
 }

@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Award,
   BadgeCheck,
@@ -36,17 +43,25 @@ import {
   useToggleFavorite,
 } from "@/features/favorite/hooks/useFavorites";
 import { StatusBadge } from "@/shared/components/ui/StatusBadge";
-import { useTutorProfileTracking } from "@/features/tracking/hooks";
+import { useTutorProfileTracking, track } from "@/features/tracking/hooks";
 
 type Tab = "about" | "certs" | "reviews" | "schedule" | "posts";
+const TABS: Tab[] = ["about", "certs", "reviews", "schedule", "posts"];
 
 export default function TutorDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   const user = useAppSelector((s) => s.auth.user);
   const { data: tutor, isLoading, isError, refetch } = useTutor(id);
-  const [tab, setTab] = useState<Tab>("about");
+  // Mở sẵn tab / đánh giá theo URL, ví dụ từ thông báo: ?tab=reviews&reviewId=...
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const highlightReviewId = searchParams.get("reviewId") ?? undefined;
+  const [tab, setTab] = useState<Tab>(
+    TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "about",
+  );
   const canFavorite = user?.role === "STUDENT";
   const favorites = useFavoriteIds(canFavorite);
   const toggle = useToggleFavorite("profile");
@@ -74,13 +89,13 @@ export default function TutorDetailPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <ErrorState
-          message="Không tìm thấy hồ sơ gia sư hoặc hồ sơ chưa được duyệt."
+          message={t("tutorDetail.notFound")}
           onRetry={() => void refetch()}
         />
       </div>
     );
   }
-
+  const tutorSubjects = tutor.subjects ?? [];
   const onContact = () => {
     if (!user) {
       navigate(ROUTES.LOGIN, {
@@ -88,9 +103,7 @@ export default function TutorDetailPage() {
       });
       return;
     }
-    toast.info(
-      "Hãy đăng bài tìm gia sư hoặc đăng ký lớp để được kết nối. Thông tin liên hệ mở sau khi thanh toán phí nhận lớp.",
-    );
+    toast.info(t("tutorDetail.contactHint"));
   };
 
   const onFavorite = () => {
@@ -101,19 +114,27 @@ export default function TutorDetailPage() {
       return;
     }
     if (!canFavorite) {
-      toast.info("Chỉ tài khoản học viên mới lưu gia sư yêu thích.");
+      toast.info(t("tutorDetail.studentOnlyFavorite"));
       return;
     }
     toggle.mutate(tutor.id, {
-      onSuccess: (r) =>
+      onSuccess: (r) => {
         toast.success(
-          r.favorited ? "Đã lưu vào yêu thích" : "Đã bỏ khỏi yêu thích",
-        ),
+          r.favorited
+            ? t("tutorDetail.favoriteAdded")
+            : t("tutorDetail.favoriteRemoved"),
+        );
+        // Track: tutor favorited
+        track("tutor_favorited", {
+          tutorId: tutor.id,
+          source: "profile",
+        });
+      },
     });
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 md:pb-10">
+    <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 lg:pb-10">
       <section className="flex flex-col gap-5 rounded-3xl border border-border bg-surface p-6 sm:flex-row sm:items-center">
         <Avatar name={tutor.fullName} src={tutor.avatarUrl} size="xl" />
         <div className="min-w-0 flex-1">
@@ -121,7 +142,7 @@ export default function TutorDetailPage() {
             {tutor.fullName}
             {tutor.verificationStatus === "APPROVED" ? (
               <Badge tone="blue" icon={<BadgeCheck className="size-3.5" />}>
-                Đã xác minh
+                {t("tutorDetail.verified")}
               </Badge>
             ) : (
               <StatusBadge
@@ -138,14 +159,16 @@ export default function TutorDetailPage() {
             />
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {tutor.subject && (
-              <SubjectTag key={tutor.subject.id} name={tutor.subject.name} />
-            )}
+            {tutorSubjects.map((s) => (
+              <SubjectTag key={s.id} name={s.name} />
+            ))}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-secondary">
             <li className="flex items-center gap-1.5">
-              <Briefcase className="size-4" /> {tutor.experienceYears} năm kinh
-              nghiệm
+              <Briefcase className="size-4" />{" "}
+              {t("tutorDetail.experienceYears", {
+                years: tutor.experienceYears,
+              })}
             </li>
             <li className="flex items-center gap-1.5">
               <MapPin className="size-4" />{" "}
@@ -160,7 +183,9 @@ export default function TutorDetailPage() {
           <p className="text-3xl font-extrabold text-primary">
             {formatVnd(tutor.hourlyRate)}
           </p>
-          <p className="text-xs text-text-secondary">mỗi giờ</p>
+          <p className="text-xs text-text-secondary">
+            {t("tutorDetail.perHour")}
+          </p>
         </div>
       </section>
 
@@ -170,16 +195,16 @@ export default function TutorDetailPage() {
             value={tab}
             onChange={setTab}
             items={[
-              { value: "about", label: "Giới thiệu" },
-              { value: "certs", label: "Bằng cấp / Chứng chỉ" },
+              { value: "about", label: t("tutorDetail.tabs.about") },
+              { value: "certs", label: t("tutorDetail.tabs.certs") },
               {
                 value: "reviews",
-                label: `Đánh giá${tutor.reviewCount ? ` (${tutor.reviewCount})` : ""}`,
+                label: `${t("tutorDetail.tabs.reviews")}${tutor.reviewCount ? ` (${tutor.reviewCount})` : ""}`,
               },
-              { value: "schedule", label: "Lịch dạy" },
+              { value: "schedule", label: t("tutorDetail.tabs.schedule") },
               {
                 value: "posts",
-                label: `Bài đăng${postItems.length ? ` (${postItems.length}${tutorPosts.hasNextPage ? "+" : ""})` : ""}`,
+                label: `${t("tutorDetail.tabs.posts")}${postItems.length ? ` (${postItems.length}${tutorPosts.hasNextPage ? "+" : ""})` : ""}`,
               },
             ]}
           />
@@ -187,7 +212,7 @@ export default function TutorDetailPage() {
             {tab === "about" && (
               <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
                 <p className="whitespace-pre-line text-text">
-                  {tutor.bio || "Gia sư chưa có phần giới thiệu."}
+                  {tutor.bio || t("tutorDetail.noBio")}
                 </p>
                 {tutor.education && (
                   <p className="flex items-start gap-2 text-sm text-text-secondary">
@@ -220,16 +245,21 @@ export default function TutorDetailPage() {
                       <div>
                         <p className="font-semibold text-text">{c.name}</p>
                         <p className="text-xs text-text-secondary">
-                          {c.issuer} · {c.year}
+                          {c.issuedDate} · {c.issuedBy}
                         </p>
                       </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <EmptyState title="Chưa có chứng chỉ" />
+                <EmptyState title={t("tutorDetail.noCertificates")} />
               ))}
-            {tab === "reviews" && <ReviewList tutorId={tutor.id} />}
+            {tab === "reviews" && (
+              <ReviewList
+                tutorId={tutor.id}
+                highlightReviewId={highlightReviewId}
+              />
+            )}
             {tab === "posts" &&
               (tutorPosts.isLoading ? (
                 <Skeleton className="h-40 w-full" />
@@ -249,13 +279,13 @@ export default function TutorDetailPage() {
                         loading={tutorPosts.isFetchingNextPage}
                         onClick={() => void tutorPosts.fetchNextPage()}
                       >
-                        Xem thêm
+                        {t("tutorDetail.loadMore")}
                       </Button>
                     </div>
                   )}
                 </>
               ) : (
-                <EmptyState title="Gia sư chưa có bài đăng công khai" />
+                <EmptyState title={t("tutorDetail.noPublicPosts")} />
               ))}
             {tab === "schedule" &&
               (tutor.schedule?.length ? (
@@ -275,7 +305,7 @@ export default function TutorDetailPage() {
                   ))}
                 </ul>
               ) : (
-                <EmptyState title="Chưa cập nhật lịch dạy" />
+                <EmptyState title={t("tutorDetail.noSchedule")} />
               ))}
           </div>
         </div>
@@ -284,7 +314,8 @@ export default function TutorDetailPage() {
           <div className="sticky top-20 flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
             <MaskedContact />
             <Button fullWidth onClick={onContact}>
-              <MessageCircle className="size-4" /> Liên hệ gia sư
+              <MessageCircle className="size-4" />{" "}
+              {t("tutorDetail.contactTutor")}
             </Button>
             <Button
               fullWidth
@@ -293,28 +324,30 @@ export default function TutorDetailPage() {
               loading={toggle.isPending}
             >
               <Heart className={isFav ? "size-4 fill-current" : "size-4"} />{" "}
-              {isFav ? "Đã yêu thích" : "Lưu vào yêu thích"}
+              {isFav
+                ? t("tutorDetail.favorited")
+                : t("tutorDetail.addFavorite")}
             </Button>
             {!user && (
               <p className="text-xs text-text-secondary">
                 <Link className="font-semibold text-primary" to={ROUTES.LOGIN}>
-                  Đăng nhập
+                  {t("tutorDetail.login")}
                 </Link>{" "}
-                để liên hệ và lưu gia sư.
+                {t("tutorDetail.loginToContact")}
               </p>
             )}
           </div>
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-surface p-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
         <Button className="flex-1" onClick={onContact}>
-          <MessageCircle className="size-4" /> Liên hệ
+          <MessageCircle className="size-4" /> {t("tutorDetail.contact")}
         </Button>
         <Button
           variant={isFav ? "secondary" : "outline"}
           onClick={onFavorite}
-          aria-label="Yêu thích"
+          aria-label={t("tutorDetail.favoriteAria")}
         >
           <Heart className={isFav ? "size-4 fill-current" : "size-4"} />
         </Button>

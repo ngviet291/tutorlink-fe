@@ -11,6 +11,7 @@ export interface ChatbotPost {
   budgetUnit?: string | null;
   authorName: string;
   authorAvatarUrl?: string | null;
+  distanceKm?: number | null;
 }
 
 export interface ChatbotMessage {
@@ -19,6 +20,7 @@ export interface ChatbotMessage {
   content: string;
   createdAt: string;
   isError?: boolean;
+  retryText?: string;
   posts?: ChatbotPost[];
 }
 

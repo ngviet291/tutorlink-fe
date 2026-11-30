@@ -1,7 +1,7 @@
 // AUTO-GENERATED từ DTO của BE (src/main/java/.../dto). Tên class + tên field giữ nguyên như BE.
 // Quy ước: Instant/LocalDate/UUID → string, BigDecimal/Integer/long/double → number, `?` = BE có thể không trả / request không bắt buộc.
 
-import type { Gender } from "@/shared/types/common.types";
+import type { EducationLevel, Gender } from "@/shared/types/common.types";
 import type {
   AddressRequest,
   BaseUserResponse,
@@ -34,11 +34,18 @@ export interface RefreshTokenRequest {
   refreshToken: string;
 }
 
+/** BE: auth/dto/request/SendVerificationCodeRequest.java */
+export interface SendVerificationCodeRequest {
+  email: string;
+}
+
 /** BE: auth/dto/request/RegisterStudentRequest.java */
 export interface RegisterStudentRequest {
   fullName: string;
   email: string;
   password: string;
+  /** Mã 6 số gửi về email (POST /v1/auth/register/verification-code). */
+  verificationCode: string;
   phone?: string;
   gender?: Gender;
   dateOfBirth?: string;
@@ -52,13 +59,18 @@ export interface RegisterTutorRequest {
   fullName: string;
   email: string;
   password: string;
+  verificationCode: string;
   phone?: string;
   gender?: Gender;
   dateOfBirth?: string;
   address: AddressRequest;
   experienceYears: number;
   education?: string;
+  /** Cấp học nhận dạy (bắt buộc khi đăng ký). */
+  teachingLevels: EducationLevel[];
   subjectIds: string[];
+  /** Phần tử i = môn của file chứng chỉ thứ i (bắt buộc khi chọn nhiều môn). */
+  certificateSubjectIds?: string[];
   certificates?: File[];
 }
 export interface RegisterTutorMultipart {
