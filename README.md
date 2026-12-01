@@ -78,7 +78,19 @@ Các chức năng được thể hiện hiện tại:
 
 Repository có `package-lock.json`, vì vậy hướng dẫn dưới đây sử dụng npm. File `.env.example` chứa mẫu cấu hình không có thông tin bí mật.
 
-## 7. Cài đặt project
+## 7. Clone repository và mở bằng VS Code
+
+Mở terminal tại thư mục muốn lưu project, sau đó chạy:
+
+```bash
+git clone https://github.com/ngviet291/tutorlink-fe.git
+cd tutorlink-fe
+code .
+```
+
+Lệnh `code .` mở thư mục project hiện tại bằng Visual Studio Code. Nếu terminal chưa nhận lệnh `code`, hãy mở thư mục `tutorlink-fe` trực tiếp từ VS Code.
+
+## 8. Cài đặt project
 
 Tại thư mục gốc:
 
@@ -89,7 +101,7 @@ cp .env.example .env
 
 Chỉnh `.env` theo backend và dịch vụ bạn sử dụng. File `.env` bị Git ignore; không commit token, mật khẩu hoặc thông tin bí mật.
 
-## 8. Cấu hình Environment Variables
+## 9. Cấu hình Environment Variables
 
 Vite nạp biến môi trường từ file `.env` ở thư mục gốc. Các biến `VITE_*` được đưa vào bundle phía trình duyệt, vì vậy không đặt secret vào những biến này.
 
@@ -115,7 +127,7 @@ VITE_API_BASE_URL=http://localhost:8080
 
 Hai biến callback VietQR được đóng gói vào ứng dụng trình duyệt khi bật mô phỏng. Không đưa thông tin tài khoản thật hoặc bí mật dùng ở production vào frontend; không bật mô phỏng này trong bản production.
 
-## 9. Chạy project ở môi trường development
+## 10. Chạy project ở môi trường development
 
 ```bash
 npm run dev
@@ -123,7 +135,7 @@ npm run dev
 
 Vite mặc định phục vụ tại `http://localhost:5173`. Cấu hình hiện tại bind host `0.0.0.0`.
 
-## 10. Build production
+## 11. Build production
 
 ```bash
 npm run build
@@ -137,19 +149,19 @@ Xem thử bản build cục bộ:
 npm run preview
 ```
 
-## 11. Kết nối Backend
+## 12. Kết nối Backend
 
 Đặt `VITE_API_BASE_URL` thành URL gốc của backend đang chạy. Các HTTP client cấu hình timeout 15 giây; private client gắn access token và thử refresh khi gặp 401. URL realtime mặc định là `<VITE_API_BASE_URL>/ws`, hoặc có thể ghi đè bằng `VITE_WS_URL`.
 
 Frontend và backend cần thống nhất API contract, quyền truy cập, CORS và cấu hình realtime. Mã nguồn dùng các endpoint phiên bản `/v1` cho nhiều feature; response envelope HTTP được xử lý theo dạng `{ code, message, data }` tại HTTP client. Tham khảo gateway từng feature để biết endpoint và DTO cụ thể.
 
-## 12. Backend Repository
+## 13. Backend Repository
 
 Backend Repository:
 [GitHub - TutorLink Backend](https://github.com/ngviet291/tutorlink-be)
 
 
-## 13. Các role và chức năng chính
+## 14. Các role và chức năng chính
 
 | Vai trò | Chức năng được thể hiện trong frontend |
 |---|---|
@@ -159,7 +171,7 @@ Backend Repository:
 
 Route được bảo vệ ở frontend theo trạng thái đăng nhập và role; backend vẫn cần thực thi kiểm tra quyền cho API.
 
-## 14. API/Backend integration
+## 15. API/Backend integration
 
 Các gateway HTTP được tổ chức trong `src/features/<feature>/api/`, service nghiệp vụ ở `src/features/<feature>/service/`, và dependency được lắp ghép trong `src/config/di/container.ts`. Một số nhóm API chính:
 
@@ -172,14 +184,14 @@ Các gateway HTTP được tổ chức trong `src/features/<feature>/api/`, serv
 
 Access/refresh token được quản lý qua storage abstraction; private HTTP client tự thêm Bearer token và xử lý refresh. Chat và thông báo có binding realtime riêng. Kiểm tra các file gateway/DTO tương ứng trước khi thay đổi hợp đồng API.
 
-## 15. Các lưu ý khi development
+## 16. Các lưu ý khi development
 
 - Đổi ngôn ngữ qua giao diện: i18next khởi tạo tiếng Việt hoặc tiếng Anh, lưu lựa chọn trong localStorage; tiếng Việt là fallback. Một số nội dung giao diện vẫn được viết trực tiếp bằng tiếng Việt.
 - Biểu mẫu dùng React Hook Form; quy tắc đăng nhập/đăng ký được đặt trong feature auth và các component/page tương ứng.
 - VietQR simulation chỉ có hiệu lực ở development và yêu cầu callback backend; không dùng cấu hình callback trong production.
 - Thư mục `docs/tracking/` có hướng dẫn kiểm tra tích hợp tracking; một số điểm trong tài liệu được đánh dấu cần xác minh với backend thực tế.
 
-## 16. NPM scripts
+## 17. NPM scripts
 
 Các lệnh dưới đây lấy từ `package.json`:
 
@@ -191,10 +203,10 @@ Các lệnh dưới đây lấy từ `package.json`:
 | `npm run lint` | Chạy Oxlint. |
 | `npm test` | Chạy Vitest một lượt (`vitest run`). |
 
-## 17. Git workflow
+## 18. Git workflow
 
 Repository có lịch sử commit với nhánh `dev` xuất hiện trong lịch sử merge. Không thấy hướng dẫn quy trình branch, quy ước commit hoặc quy trình release chính thức trong các file project; hãy theo quy định của nhóm nếu có.
 
-## 18. License
+## 19. License
 
 Repository hiện không có file hoặc thông tin license phù hợp để xác định giấy phép. Vui lòng tham khảo chủ sở hữu project trước khi tái sử dụng hoặc phân phối mã nguồn.
