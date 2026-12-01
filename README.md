@@ -1,61 +1,200 @@
-# TutorLink — Frontend
+# TutorLink Frontend
 
-Giao diện website kết nối gia sư và học viên (React + TypeScript + Tailwind CSS v4). **Chỉ có frontend**; toàn bộ luồng chạy được bằng dữ liệu mock.
+Ứng dụng frontend web của TutorLink, xây dựng bằng React và TypeScript. Giao diện hỗ trợ các luồng dành cho học viên, gia sư và quản trị viên; dữ liệu nghiệp vụ được tích hợp qua API backend.
 
-## Chạy dự án
+## 1. Giới thiệu TutorLink
+
+TutorLink là nền tảng kết nối người học với gia sư. Frontend cung cấp các trang công khai để tìm gia sư, tìm lớp và xem hồ sơ; sau khi đăng nhập, người dùng có các chức năng theo vai trò như quản lý bài đăng, ứng tuyển, trò chuyện, ví và quản trị.
+
+Repository này chứa phần frontend của TutorLink. Các luồng nghiệp vụ được tích hợp với backend thông qua API.
+
+## 2. Các chức năng chính
+
+Các chức năng được thể hiện hiện tại:
+
+- Đăng ký học viên/gia sư, đăng nhập, xác thực mã đăng ký, quên và đặt lại mật khẩu.
+- Tìm gia sư và tìm lớp; xem hồ sơ gia sư, học viên và chi tiết bài đăng.
+- Tạo, sửa, xuất bản, đóng bài đăng; theo dõi bài đăng của tôi.
+- Ứng tuyển lớp, xem danh sách ứng viên, chọn/từ chối ứng viên và xem gợi ý xếp hạng Top 5.
+- Hồ sơ gia sư, hồ sơ môn dạy và chứng chỉ.
+- Danh sách gia sư yêu thích dành cho học viên.
+- Nhắn tin, trạng thái kết nối realtime, thông báo.
+- Đánh giá và khiếu nại liên quan đến đánh giá.
+- Ví gia sư: nạp tiền, giao dịch, thanh toán phí và gửi yêu cầu rút tiền.
+- Chatbot hỗ trợ tìm kiếm/nội dung TutorLink.
+- Trang quản trị thống kê, người dùng, duyệt gia sư, môn học, bài đăng/đăng ký, giao dịch, yêu cầu rút tiền, tỷ lệ phí và khiếu nại.
+
+## 3. Công nghệ sử dụng
+
+- React 19, TypeScript 6, Vite 8.
+- React Router DOM 6; trang được tải lazy qua router.
+- Tailwind CSS 4 và `@tailwindcss/vite`.
+- Redux Toolkit và React Redux cho state ứng dụng.
+- TanStack React Query 5 cho dữ liệu server và cache.
+- React Hook Form cho biểu mẫu.
+- Axios cho HTTP; STOMP.js và SockJS cho realtime.
+- i18next và react-i18next cho giao diện tiếng Việt/tiếng Anh.
+- Vitest, Testing Library và jsdom cho kiểm thử; Oxlint cho lint.
+
+## 4. Kiến trúc Frontend
+
+Ứng dụng chia theo feature. Mỗi feature thường tổ chức thành `api/` (gateway/hợp đồng), `service/` (nghiệp vụ), `hooks/` (kết nối UI và React Query), cùng `types/`, `mapper/` và `components/` khi cần.
+
+- `src/app/`: router, Redux store và khởi tạo i18n.
+- `src/config/`: cấu hình môi trường, dependency container, Axios HTTP clients, token refresh và realtime client.
+- `src/features/`: các module auth, tutor, student, post, application, wallet, chat, notification, admin và các nghiệp vụ liên quan.
+- `src/shared/`: thành phần dùng chung, layout, guards, hooks, tiện ích, kiểu dữ liệu và realtime bridge.
+- Redux Toolkit giữ state giao diện/toast, xác thực và một số state theo feature; TanStack Query quản lý dữ liệu lấy từ server. Query mặc định có `staleTime` 30 giây, không refetch khi focus và retry một lần.
+- `src/config/di/container.ts` khởi tạo các HTTP gateway và service. Public client không gắn token; private client gắn Bearer token và xử lý refresh khi nhận 401.
+- `src/app/router.tsx` định nghĩa route công khai, guest-only, route yêu cầu đăng nhập và route giới hạn theo role. Các trang được lazy load. Layout dùng chung gồm PublicLayout, AppLayout, AuthShell, cùng Navbar, Sidebar, MobileBottomNav và Footer; component UI dùng chung nằm trong src/shared/components/ui/.
+- Realtime chat và thông báo sử dụng STOMP/SockJS; cấu hình mặc định lấy URL từ API base URL cộng `/ws`.
+
+## 5. Cấu trúc thư mục
+
+```text
+.
+├── docs/                 # Tài liệu hướng dẫn tracking
+├── public/               # Tài nguyên tĩnh
+├── src/
+│   ├── app/              # Router, store, i18n
+│   ├── assets/           # Hình ảnh và tài nguyên import trong ứng dụng
+│   ├── config/           # Env, HTTP, DI, token, realtime
+│   ├── constants/        # Route, query key, enum và hằng số
+│   ├── features/         # Các feature nghiệp vụ
+│   ├── pages/            # Trang theo route, gồm pages/admin/
+│   └── shared/           # UI, layout, guards, hooks, types, utils
+├── .env                  # Cấu hình cục bộ, được Git ignore
+├── package.json          # Dependencies và npm scripts
+├── package-lock.json     # Lockfile npm
+├── vite.config.ts        # Cấu hình Vite và Vitest
+└── tsconfig*.json        # Cấu hình TypeScript
+```
+
+## 6. Yêu cầu môi trường
+
+- Node.js `^20.19.0` hoặc `>=22.12.0` (theo yêu cầu của Vite trong dependency đã cài).
+- npm tương thích với Node.js.
+- Backend TutorLink đang chạy và có thể truy cập nếu muốn sử dụng API nghiệp vụ.
+
+Repository có `package-lock.json`, vì vậy hướng dẫn dưới đây sử dụng npm. File `.env.example` chứa mẫu cấu hình không có thông tin bí mật.
+
+## 7. Cài đặt project
+
+Tại thư mục gốc:
 
 ```bash
 npm install
-cp .env.example .env     # đã có sẵn .env với VITE_USE_MOCK=true
-npm run dev              # http://localhost:5173
-npm run build            # build production
-npx tsc -p tsconfig.app.json --noEmit   # kiểm tra kiểu
+cp .env.example .env
 ```
 
-### Bật / tắt mock
+Chỉnh `.env` theo backend và dịch vụ bạn sử dụng. File `.env` bị Git ignore; không commit token, mật khẩu hoặc thông tin bí mật.
 
-| Biến | Ý nghĩa |
+## 8. Cấu hình Environment Variables
+
+Vite nạp biến môi trường từ file `.env` ở thư mục gốc. Các biến `VITE_*` được đưa vào bundle phía trình duyệt, vì vậy không đặt secret vào những biến này.
+
+| Biến | Mục đích |
 |---|---|
-| `VITE_USE_MOCK=true` | Service trả dữ liệu giả từ `src/mocks` (không cần backend) |
-| `VITE_USE_MOCK=false` | Service gọi API thật tại `VITE_API_BASE_URL` (mặc định `http://localhost:8080`) |
+| `VITE_API_BASE_URL` | URL gốc của API backend; cần thiết cho HTTP API và URL realtime mặc định. |
+| `VITE_WS_URL` | URL STOMP/SockJS tùy chọn; mặc định là `VITE_API_BASE_URL` cộng `/ws`. |
+| `VITE_CHATBOT_API_URL` | Endpoint chatbot bên ngoài tùy chọn; nếu để trống, chatbot dùng endpoint backend. |
+| `VITE_CHATBOT_API_KEY` | Bearer key tùy chọn cho chatbot bên ngoài. Giá trị phía frontend không được xem là secret an toàn. |
+| `VITE_TRACKING_ENABLED` | Tắt tracking bằng giá trị `false`; mặc định tracking được bật. |
+| `VITE_TRACKING_FLUSH_SECONDS` | Chu kỳ gửi batch tracking tính bằng giây; nếu không hợp lệ/dương, dùng mặc định trong source (5 giây). |
+| `VITE_GA_ID` | Google Analytics ID tùy chọn. |
+| `VITE_SUPPORT_EMAIL` | Email hỗ trợ hiển thị trong luồng tranh chấp; mặc định là email được đặt trong source. |
+| `VITE_VIETQR_SIMULATE` | Bật mô phỏng callback VietQR khi chạy development nếu đặt `true`. Chỉ dùng để phát triển. |
+| `VITE_VIETQR_CALLBACK_USERNAME` | Tài khoản callback cần thiết cho mô phỏng VietQR ở development. |
+| `VITE_VIETQR_CALLBACK_PASSWORD` | Mật khẩu callback cần thiết cho mô phỏng VietQR ở development. |
 
-Dữ liệu mock nằm trong bộ nhớ: **tải lại trang sẽ reset** dữ liệu bài đăng/ví/đăng ký (chỉ phiên đăng nhập được giữ trong localStorage).
+Ví dụ cấu hình tối thiểu (thay URL bằng địa chỉ backend của bạn):
 
-### Tài khoản demo (mật khẩu `12345678`)
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080
+```
 
-| Email | Vai trò / trạng thái |
+Hai biến callback VietQR được đóng gói vào ứng dụng trình duyệt khi bật mô phỏng. Không đưa thông tin tài khoản thật hoặc bí mật dùng ở production vào frontend; không bật mô phỏng này trong bản production.
+
+## 9. Chạy project ở môi trường development
+
+```bash
+npm run dev
+```
+
+Vite mặc định phục vụ tại `http://localhost:5173`. Cấu hình hiện tại bind host `0.0.0.0`.
+
+## 10. Build production
+
+```bash
+npm run build
+```
+
+Lệnh chạy TypeScript project build (`tsc -b`) rồi tạo bundle production bằng Vite trong thư mục `dist/`.
+
+Xem thử bản build cục bộ:
+
+```bash
+npm run preview
+```
+
+## 11. Kết nối Backend
+
+Đặt `VITE_API_BASE_URL` thành URL gốc của backend đang chạy. Các HTTP client cấu hình timeout 15 giây; private client gắn access token và thử refresh khi gặp 401. URL realtime mặc định là `<VITE_API_BASE_URL>/ws`, hoặc có thể ghi đè bằng `VITE_WS_URL`.
+
+Frontend và backend cần thống nhất API contract, quyền truy cập, CORS và cấu hình realtime. Mã nguồn dùng các endpoint phiên bản `/v1` cho nhiều feature; response envelope HTTP được xử lý theo dạng `{ code, message, data }` tại HTTP client. Tham khảo gateway từng feature để biết endpoint và DTO cụ thể.
+
+## 12. Backend Repository
+
+Backend Repository:
+[GitHub - TutorLink Backend](https://github.com/ngviet291/tutorlink-be)
+
+
+## 13. Các role và chức năng chính
+
+| Vai trò | Chức năng được thể hiện trong frontend |
 |---|---|
-| `student@demo.com` | Học viên — có bài p-1 với 6 ứng viên để thử AI Top 5 |
-| `tutor@demo.com` | Gia sư APPROVED — ví 300.000đ, có lời mời nhận lớp cần thanh toán (thiếu số dư → thử nạp tiền) |
-| `pending.tutor@demo.com` | Gia sư chờ duyệt |
-| `rejected.tutor@demo.com` | Gia sư bị từ chối (có ghi chú của Admin) |
-| `admin@demo.com` | Admin |
+| Student (học viên) | Tìm gia sư, đăng bài tìm gia sư, quản lý bài đăng/ứng viên, lưu gia sư yêu thích, chat, đánh giá và khiếu nại. |
+| Tutor (gia sư) | Tìm lớp, ứng tuyển, quản lý hồ sơ giảng dạy/chứng chỉ, đăng bài tìm học viên, chat, ví và các nghiệp vụ phí/rút tiền. |
+| Admin (quản trị viên) | Xem thống kê; quản lý/duyệt hồ sơ gia sư, người dùng, môn học, bài đăng/đăng ký, giao dịch, rút tiền, phí và khiếu nại. |
 
-Thử fallback AI: chạy `localStorage.setItem('tl_mock_ai_fail','1')` trong console rồi mở lại panel (nhãn “Gợi ý theo quy tắc”). Xóa bằng `localStorage.removeItem('tl_mock_ai_fail')`.
+Route được bảo vệ ở frontend theo trạng thái đăng nhập và role; backend vẫn cần thực thi kiểm tra quyền cho API.
 
-## Cấu trúc
+## 14. API/Backend integration
 
-Theo feature-based (`src/features/*`), dùng chung ở `src/shared`, route lazy trong `src/app/router.tsx`. Redux Toolkit giữ auth + toast; dữ liệu server qua React Query (query key ở `constants/queryKeys.ts`).
+Các gateway HTTP được tổ chức trong `src/features/<feature>/api/`, service nghiệp vụ ở `src/features/<feature>/service/`, và dependency được lắp ghép trong `src/config/di/container.ts`. Một số nhóm API chính:
 
-## Các chỗ cần nối API thật
+- Auth: `/v1/auth`.
+- Bài đăng: `/v1/posts`.
+- Ứng tuyển/thanh toán: gateway ứng tuyển và ví trong các feature tương ứng.
+- Tracking: `/v1/tracking/events`.
+- Chatbot: mặc định `/v1/chatbot`; có thể cấu hình endpoint bên ngoài.
+- Các gateway khác bao gồm tutor, user, student, subject, favorite, review, notification, chat và admin.
 
-Khi đặt `VITE_USE_MOCK=false`, mỗi service dùng `http` (bọc `axiosClient`) và **giả định response dạng `{ success, message?, data }`** (xem `shared/types/api.types.ts`).
+Access/refresh token được quản lý qua storage abstraction; private HTTP client tự thêm Bearer token và xử lý refresh. Chat và thông báo có binding realtime riêng. Kiểm tra các file gateway/DTO tương ứng trước khi thay đổi hợp đồng API.
 
-**5 service làm đầy đủ** (endpoint dự kiến theo đặc tả):
-`auth.service.ts`, `post.service.ts`, `application.service.ts`, `wallet.service.ts`, và `config/axiosClient.ts` (gắn Bearer, refresh token khi 401 có hàng đợi, đăng xuất khi refresh thất bại).
+## 15. Các lưu ý khi development
 
-**Các service còn lại — endpoint chỉ là phỏng đoán, đánh dấu `// TODO: nối API`:**
-`tutor`, `user`, `favorite`, `subject`, `review`, `notification`, `chat`, `admin`. Ngoài ra trong `application.service` (`getConnections`, `cancelApplication`) và `wallet.service` (`confirmTopUp`, `getFeeQuote`).
+- Đổi ngôn ngữ qua giao diện: i18next khởi tạo tiếng Việt hoặc tiếng Anh, lưu lựa chọn trong localStorage; tiếng Việt là fallback. Một số nội dung giao diện vẫn được viết trực tiếp bằng tiếng Việt.
+- Biểu mẫu dùng React Hook Form; quy tắc đăng nhập/đăng ký được đặt trong feature auth và các component/page tương ứng.
+- VietQR simulation chỉ có hiệu lực ở development và yêu cầu callback backend; không dùng cấu hình callback trong production.
+- Thư mục `docs/tracking/` có hướng dẫn kiểm tra tích hợp tracking; một số điểm trong tài liệu được đánh dấu cần xác minh với backend thực tế.
 
-## Giả định đã đặt
+## 16. NPM scripts
 
-- **Ai trả phí:** luôn là gia sư. Bài `FIND_TUTOR` → gia sư ứng tuyển trả; bài `FIND_STUDENT` → gia sư đăng bài trả khi chọn học viên.
-- **Học phí tính phí** = trung bình (min, max) ngân sách bài đăng, làm tròn 1.000đ. Tỉ lệ lấy từ cấu hình Admin (mặc định 20%).
-- **Hạn thanh toán:** 24 giờ sau khi được chọn (`PAYMENT_WINDOW_HOURS`). Quá hạn hoặc từ chối → lượt `CANCELLED`, các lượt bị `REJECTED` do lần chọn đó được trả về `PENDING` để người đăng bài chọn lại.
-- **Nạp tiền:** modal hiển thị thông tin chuyển khoản + QR minh họa; nút “Tôi đã chuyển khoản” chỉ giả lập ngân hàng xác nhận (thực tế do backend/webhook). Ví không có chức năng rút tiền.
-- **“Lớp kết thúc”:** không có trạng thái riêng; học viên có nút “Kết thúc lớp & đánh giá” trên các lớp đã kết nối. Mỗi lớp một đánh giá.
-- **Gia sư đã APPROVED chỉnh sửa hồ sơ** giữ nguyên trạng thái; hồ sơ PENDING/REJECTED gửi lại sẽ về PENDING.
-- **Bảo mật hiển thị:** liên hệ thật chỉ được trả/hiển thị khi lượt đăng ký đã thanh toán và người xem là một trong hai bên; mọi nơi khác là `09xx xxx xxx` kèm biểu tượng khóa. Guest chỉ thấy bài `PUBLISHED` và hồ sơ gia sư `APPROVED`.
-- **Mật khẩu mock** chỉ lưu trong bộ nhớ; không dùng cho môi trường thật.
-- **i18n:** tiếng Việt mặc định, tiếng Anh chỉ là khung tối thiểu (`app/i18n.ts`); phần lớn chuỗi giao diện hiện viết trực tiếp bằng tiếng Việt.
-- **Tìm kiếm/lọc** dùng phân trang (không infinite scroll); hook `useInfiniteScroll` có sẵn nếu muốn đổi.
+Các lệnh dưới đây lấy từ `package.json`:
+
+| Lệnh | Tác dụng |
+|---|---|
+| `npm run dev` | Chạy Vite development server. |
+| `npm run build` | Chạy `tsc -b` và build production bằng Vite. |
+| `npm run preview` | Preview bản build Vite. |
+| `npm run lint` | Chạy Oxlint. |
+| `npm test` | Chạy Vitest một lượt (`vitest run`). |
+
+## 17. Git workflow
+
+Repository có lịch sử commit với nhánh `dev` xuất hiện trong lịch sử merge. Không thấy hướng dẫn quy trình branch, quy ước commit hoặc quy trình release chính thức trong các file project; hãy theo quy định của nhóm nếu có.
+
+## 18. License
+
+Repository hiện không có file hoặc thông tin license phù hợp để xác định giấy phép. Vui lòng tham khảo chủ sở hữu project trước khi tái sử dụng hoặc phân phối mã nguồn.
