@@ -76,7 +76,7 @@ function Hero({ role }: { role?: string }) {
               </Button>
             </Link>
           </div>
-          <dl className="grid max-w-md grid-cols-3 gap-4 pt-2">
+          {/* <dl className="grid max-w-md grid-cols-3 gap-4 pt-2">
             {[
               { n: t("home.stat1Value"), l: t("home.stat1Label") },
               { n: t("home.stat2Value"), l: t("home.stat2Label") },
@@ -87,7 +87,7 @@ function Hero({ role }: { role?: string }) {
                 <dd className="text-xs text-text-secondary">{l}</dd>
               </div>
             ))}
-          </dl>
+          </dl> */}
         </div>
 
         <div className="relative mx-auto w-full max-w-md" aria-hidden>

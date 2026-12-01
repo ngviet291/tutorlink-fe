@@ -33,7 +33,5 @@ export function iHaveFinished(
   userId?: string,
 ): boolean {
   if (!userId) return false;
-  if (a.student?.id === userId) return Boolean(a.studentFinishedAt);
-  if (a.tutor?.id === userId) return Boolean(a.tutorFinishedAt);
-  return false;
+  return Boolean(a.finishRequestedAt) && a.finishRequestedBy === userId;
 }

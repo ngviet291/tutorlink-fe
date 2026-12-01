@@ -8,7 +8,6 @@ import { ChatbotWidget } from '@/features/chatbot/components/ChatbotWidget'
 export function PublicLayout() {
   const role = useAppSelector((s) => s.auth.user?.role)
   const { pathname } = useLocation()
-  // Admin không dùng trang chủ công khai: vào / thì chuyển sang /admin.
   if (role === 'ADMIN' && pathname === ROUTES.HOME) {
     return <Navigate to={ROUTES.ADMIN} replace />
   }
@@ -19,7 +18,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
-      <ChatbotWidget />
+      {role !== 'TUTOR' && <ChatbotWidget />}
     </div>
   )
 }

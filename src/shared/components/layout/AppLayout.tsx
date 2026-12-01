@@ -3,8 +3,10 @@ import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { ChatbotWidget } from "@/features/chatbot/components/ChatbotWidget";
+import { useAppSelector } from "@/shared/hooks/useAppStore";
 
 export function AppLayout() {
+  const role = useAppSelector((s) => s.auth.user?.role);
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -15,7 +17,7 @@ export function AppLayout() {
         </main>
       </div>
       <MobileBottomNav />
-      <ChatbotWidget />
+      {role !== "TUTOR" && <ChatbotWidget />}
     </div>
   );
 }
