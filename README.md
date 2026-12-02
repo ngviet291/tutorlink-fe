@@ -171,7 +171,19 @@ Backend Repository:
 
 Route được bảo vệ ở frontend theo trạng thái đăng nhập và role; backend vẫn cần thực thi kiểm tra quyền cho API.
 
-## 15. API/Backend integration
+## 15. Tài khoản test mặc định
+
+Các tài khoản dưới đây dùng để kiểm tra các luồng theo từng vai trò:
+
+| Vai trò | Email | Mật khẩu | Ghi chú |
+|---|---|---|---|
+| Học viên | `match.student1@gmail.com` | `Student@123` | Tài khoản học viên test |
+| Gia sư | `rec.tutor@gmail.com` | `Tutor@123` | Tài khoản gia sư test |
+| Admin | `admin@gmail.com` | `Admin@123` | Tài khoản admin test |
+
+Chỉ sử dụng các tài khoản này trong môi trường test; không dùng cho production.
+
+## 16. API/Backend integration
 
 Các gateway HTTP được tổ chức trong `src/features/<feature>/api/`, service nghiệp vụ ở `src/features/<feature>/service/`, và dependency được lắp ghép trong `src/config/di/container.ts`. Một số nhóm API chính:
 
@@ -184,14 +196,14 @@ Các gateway HTTP được tổ chức trong `src/features/<feature>/api/`, serv
 
 Access/refresh token được quản lý qua storage abstraction; private HTTP client tự thêm Bearer token và xử lý refresh. Chat và thông báo có binding realtime riêng. Kiểm tra các file gateway/DTO tương ứng trước khi thay đổi hợp đồng API.
 
-## 16. Các lưu ý khi development
+## 17. Các lưu ý khi development
 
 - Đổi ngôn ngữ qua giao diện: i18next khởi tạo tiếng Việt hoặc tiếng Anh, lưu lựa chọn trong localStorage; tiếng Việt là fallback. Một số nội dung giao diện vẫn được viết trực tiếp bằng tiếng Việt.
 - Biểu mẫu dùng React Hook Form; quy tắc đăng nhập/đăng ký được đặt trong feature auth và các component/page tương ứng.
 - VietQR simulation chỉ có hiệu lực ở development và yêu cầu callback backend; không dùng cấu hình callback trong production.
 - Thư mục `docs/tracking/` có hướng dẫn kiểm tra tích hợp tracking; một số điểm trong tài liệu được đánh dấu cần xác minh với backend thực tế.
 
-## 17. NPM scripts
+## 18. NPM scripts
 
 Các lệnh dưới đây lấy từ `package.json`:
 
