@@ -202,11 +202,3 @@ Các lệnh dưới đây lấy từ `package.json`:
 | `npm run preview` | Preview bản build Vite. |
 | `npm run lint` | Chạy Oxlint. |
 | `npm test` | Chạy Vitest một lượt (`vitest run`). |
-
-## 18. Git workflow
-
-Repository có lịch sử commit với nhánh `dev` xuất hiện trong lịch sử merge. Không thấy hướng dẫn quy trình branch, quy ước commit hoặc quy trình release chính thức trong các file project; hãy theo quy định của nhóm nếu có.
-
-## 19. License
-
-Repository hiện không có file hoặc thông tin license phù hợp để xác định giấy phép. Vui lòng tham khảo chủ sở hữu project trước khi tái sử dụng hoặc phân phối mã nguồn.
