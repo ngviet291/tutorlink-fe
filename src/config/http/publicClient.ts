@@ -6,6 +6,7 @@ export function createPublicClient(baseURL: string): AxiosInstance {
   const client = axios.create({
     baseURL,
     timeout: 15000,
+    headers: { "ngrok-skip-browser-warning": "true" },
   });
 
   client.interceptors.request.use((config) => {

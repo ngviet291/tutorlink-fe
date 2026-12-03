@@ -45,7 +45,10 @@ export function createTokenRefresher(
     const res = await axios.post(
       `${baseURL}${REFRESH_PATH}`,
       { refreshToken },
-      { timeout: 15000 },
+      {
+        timeout: 15000,
+        headers: { "ngrok-skip-browser-warning": "true" },
+      },
     );
 
     const data = res.data?.data ?? res.data; // ApiResponse<T> => { code, message, data }
